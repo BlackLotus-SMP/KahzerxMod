@@ -1,5 +1,6 @@
 package com.kahzerx.kahzerxmod.extensions.bocaExtension;
 
+import com.kahzerx.kahzerxmod.utils.PermUtils;
 import com.mojang.brigadier.CommandDispatcher;
 import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
@@ -12,7 +13,7 @@ import static net.minecraft.commands.Commands.literal;
 public class BocaCommand {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher, BocaExtension boca) {
         dispatcher.register(literal("boca").
-                requires(server -> boca.extensionSettings().isEnabled()).
+                requires(PermUtils.whenEnabled(() -> boca.extensionSettings().isEnabled())).
                 then(literal("annoying").
                         executes(context -> {
                             List<ServerPlayer> players = context.getSource().getServer().getPlayerList().getPlayers();

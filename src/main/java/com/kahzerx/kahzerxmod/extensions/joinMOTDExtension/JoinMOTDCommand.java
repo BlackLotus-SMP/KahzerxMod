@@ -1,5 +1,6 @@
 package com.kahzerx.kahzerxmod.extensions.joinMOTDExtension;
 
+import com.kahzerx.kahzerxmod.utils.PermUtils;
 import com.kahzerx.kahzerxmod.extensions.permsExtension.PermsLevels;
 import com.kahzerx.kahzerxmod.utils.MarkEnum;
 import com.mojang.brigadier.CommandDispatcher;
@@ -12,12 +13,7 @@ import static net.minecraft.commands.Commands.literal;
 public class JoinMOTDCommand {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher, JoinMOTDExtension joinMOTD) {
         dispatcher.register(literal("joinMOTD").
-                requires(server -> {
-                    if (joinMOTD.extensionSettings().isEnabled() && joinMOTD.getPermsExtension().extensionSettings().isEnabled()) {
-                        return joinMOTD.getPermsExtension().hasLevel(server, PermsLevels.HELPER);
-                    }
-                    return false;
-                }).
+                requires(PermUtils.requires(permissions -> joinMOTD.extensionSettings().isEnabled() && joinMOTD.getPermsExtension().extensionSettings().isEnabled() && permissions.hasPermission(PermsLevels.HELPER.permission()))).
                 then(literal("set").
                         then(argument("message", MessageArgument.message()).
                                 executes(context -> {

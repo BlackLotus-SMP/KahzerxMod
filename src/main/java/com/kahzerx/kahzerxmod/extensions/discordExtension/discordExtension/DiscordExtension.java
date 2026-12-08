@@ -1,5 +1,6 @@
 package com.kahzerx.kahzerxmod.extensions.discordExtension.discordExtension;
 
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import com.kahzerx.kahzerxmod.ExtensionManager;
 import com.kahzerx.kahzerxmod.Extensions;
 import com.kahzerx.kahzerxmod.extensions.discordExtension.DiscordBot;
@@ -12,9 +13,9 @@ import com.kahzerx.kahzerxmod.klone.KlonePlayerEntity;
 import com.kahzerx.kahzerxmod.utils.MarkEnum;
 import com.kahzerx.kahzerxmod.utils.PlayerUtils;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.LongArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.LongArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.minecraft.ChatFormatting;
@@ -30,7 +31,6 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.HashMap;
 
-import static net.minecraft.commands.SharedSuggestionProvider.suggest;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -174,10 +174,10 @@ public class DiscordExtension extends DiscordGenericExtension implements Extensi
     public void settingsCommand(LiteralArgumentBuilder<CommandSourceStack> builder) {
         builder.  // TODO Interact with the description and add functionality maybe other than just if its enabled and the description
                 then(literal("token").
-                        then(argument("token", StringArgumentType.string()).
-                                suggests((c, b) -> suggest(new String[]{"0"}, b)).
+                        then(argument("token", StringArgument.string()).
+                                suggests(SuggestLiteralString.suggestLiteral("0")).
                                 executes(context -> {
-                                    String tok = StringArgumentType.getString(context, "token");
+                                    String tok = StringArgument.getString(context, "token");
                                     if (tok.equals(this.extensionSettings().getToken())) {
                                         context.getSource().sendSuccess(() -> MarkEnum.CROSS.appendMsg("This discord token is already set!"), false);
                                         return 1;
@@ -210,10 +210,10 @@ public class DiscordExtension extends DiscordGenericExtension implements Extensi
                                     return 1;
                                 }))).
                 then(literal("channelID").
-                        then(argument("chatChannelID", LongArgumentType.longArg()).
-                                suggests((c, b) -> suggest(new String[]{"0"}, b)).
+                        then(argument("chatChannelID", LongArgument.longArg()).
+                                suggests(SuggestLiteralString.suggestLiteral("0")).
                                 executes(context -> {
-                                    this.extensionSettings().setChatChannelID(LongArgumentType.getLong(context, "chatChannelID"));
+                                    this.extensionSettings().setChatChannelID(LongArgument.getLong(context, "chatChannelID"));
                                     this.em.saveSettings();
                                     if (this.extensionSettings().getChatChannelID() == 0) {
                                         this.getBot().stop();
@@ -234,9 +234,9 @@ public class DiscordExtension extends DiscordGenericExtension implements Extensi
                             return 1;
                         })).
                 then(literal("shouldFeedback").
-                        then(argument("feedback", BoolArgumentType.bool()).
+                        then(argument("feedback", BooleanArgument.bool()).
                                 executes(context -> {
-                                    this.extensionSettings().setShouldFeedback(BoolArgumentType.getBool(context, "feedback"));
+                                    this.extensionSettings().setShouldFeedback(BooleanArgument.getBool(context, "feedback"));
                                     context.getSource().sendSuccess(() -> this.getBooleanSettingMessage(true, this.extensionSettings().isShouldFeedback(), this.em.getSettingsBaseCommand(), this.extensionSettings().getName(), "shouldFeedback"), false);
                                     this.em.saveSettings();
                                     return 1;
@@ -248,10 +248,10 @@ public class DiscordExtension extends DiscordGenericExtension implements Extensi
                             return 1;
                         })).
                 then(literal("prefix").
-                        then(argument("prefix", StringArgumentType.string()).
-                                suggests((c, b) -> suggest(new String[]{"SMP", "CMP"}, b)).
+                        then(argument("prefix", StringArgument.string()).
+                                suggests(SuggestLiteralString.suggestLiteral("SMP", "CMP")).
                                 executes(context -> {
-                                    String prefix = StringArgumentType.getString(context, "prefix");
+                                    String prefix = StringArgument.getString(context, "prefix");
                                     if (prefix.equals("0")) {
                                         prefix = "";
                                     }
@@ -267,10 +267,10 @@ public class DiscordExtension extends DiscordGenericExtension implements Extensi
                             return 1;
                         })).
                 then(literal("commandPrefix").
-                        then(argument("prefix", StringArgumentType.word()).  // TODO can't use special chars...
-                                suggests((c, b) -> suggest(new String[]{"!", ";", "."}, b)).
+                        then(argument("prefix", StringArgument.word()).  // TODO can't use special chars...
+                                suggests(SuggestLiteralString.suggestLiteral("!", ";", ".")).
                                 executes(context -> {  // TODO 0 is not "to disable"
-                                    String prefix = StringArgumentType.getString(context, "prefix");
+                                    String prefix = StringArgument.getString(context, "prefix");
                                     this.extensionSettings().setCommandPrefix(prefix);
                                     this.getBot().updateCommandPrefix(prefix);
                                     context.getSource().sendSuccess(() -> this.getStringSettingMessage(true, "commandPrefix", this.extensionSettings().getCommandPrefix(), this.em.getSettingsBaseCommand(), this.extensionSettings().getName()), false);
@@ -284,7 +284,7 @@ public class DiscordExtension extends DiscordGenericExtension implements Extensi
                             return 1;
                         })).
                 then(literal("crossServerChat").
-                        then(argument("enabled", BoolArgumentType.bool()).
+                        then(argument("enabled", BooleanArgument.bool()).
                                 executes(context -> {
                                     if (!this.extensionSettings().isCrossServerChat() && this.extensionSettings().getPrefix().equals("")) {
                                         context.getSource().sendSuccess(() -> MarkEnum.CROSS.appendText(Component.literal("You need to set a ").
@@ -295,7 +295,7 @@ public class DiscordExtension extends DiscordGenericExtension implements Extensi
                                                 append(Component.literal(" first!"))), false);
                                         return 1;
                                     }
-                                    extensionSettings().setCrossServerChat(BoolArgumentType.getBool(context, "enabled"));
+                                    extensionSettings().setCrossServerChat(BooleanArgument.getBool(context, "enabled"));
                                     context.getSource().sendSuccess(() -> this.getBooleanSettingMessage(true, this.extensionSettings().isCrossServerChat(), this.em.getSettingsBaseCommand(), this.extensionSettings().getName(), "crossServerChat"), false);
                                     this.em.saveSettings();
                                     return 1;
@@ -308,9 +308,9 @@ public class DiscordExtension extends DiscordGenericExtension implements Extensi
                         })).
                 then(literal("allowedChats").
                         then(literal("add").
-                                then(argument("chatID", LongArgumentType.longArg()).
+                                then(argument("chatID", LongArgument.longArg()).
                                         executes(context -> {
-                                            long chat = LongArgumentType.getLong(context, "chatID");
+                                            long chat = LongArgument.getLong(context, "chatID");
                                             if (this.extensionSettings().getAllowedChats().contains(chat)) {
                                                 context.getSource().sendSuccess(() -> MarkEnum.CROSS.appendText(this.formatLongID("The chat ID ", chat, " was already on the list", true, false, this.em.getSettingsBaseCommand(), this.extensionSettings().getName(), "allowedChats")), false);
                                             } else {
@@ -321,9 +321,9 @@ public class DiscordExtension extends DiscordGenericExtension implements Extensi
                                             return 1;
                                         }))).
                         then(literal("remove").
-                                then(argument("chatID", LongArgumentType.longArg()).
+                                then(argument("chatID", LongArgument.longArg()).
                                         executes(context -> {
-                                            long chat = LongArgumentType.getLong(context, "chatID");
+                                            long chat = LongArgument.getLong(context, "chatID");
                                             if (this.extensionSettings().getAllowedChats().contains(chat)) {
                                                 this.extensionSettings().removeAllowedChatID(chat);
                                                 context.getSource().sendSuccess(() -> MarkEnum.TICK.appendText(this.formatLongID("The chat with ID ", chat, " has been", false, true, this.em.getSettingsBaseCommand(), this.extensionSettings().getName(), "allowedChats")), false);

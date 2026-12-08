@@ -1,5 +1,6 @@
 package com.kahzerx.kahzerxmod.extensions.sitExtension;
 
+import com.kahzerx.kahzerxmod.utils.PermUtils;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
@@ -10,7 +11,7 @@ import static net.minecraft.commands.Commands.literal;
 public class SitCommand {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher, SitExtension extension) {
         dispatcher.register(literal("sit").
-                requires(server -> extension.extensionSettings().isEnabled()).
+                requires(PermUtils.whenEnabled(() -> extension.extensionSettings().isEnabled())).
                 executes(context -> {
                     ServerPlayer player = context.getSource().getPlayer();
                     if (player == null) {

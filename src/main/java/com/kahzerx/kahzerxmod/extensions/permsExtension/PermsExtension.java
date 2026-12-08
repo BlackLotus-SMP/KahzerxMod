@@ -12,6 +12,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.scores.PlayerTeam;
 import java.sql.*;
 import java.util.Collection;
@@ -19,6 +20,7 @@ import java.util.HashMap;
 import java.util.Set;
 
 public class PermsExtension extends GenericExtension implements Extensions {
+    private static PermsExtension instance;
     private final HashMap<String, PermsLevels> playerPerms = new HashMap<>();
     private Connection conn;
     private MinecraftServer minecraftServer;
@@ -26,6 +28,21 @@ public class PermsExtension extends GenericExtension implements Extensions {
 
     public PermsExtension(HashMap<String, String> fileSettings) {
         super(new ExtensionSettings(fileSettings, "perms", "Permission levels for other commands like /back, /c or /modTP. Enables /kPerms command."));
+        instance = this;
+    }
+
+    // Los requires de 26.4 solo ven el PermissionSet del source, así que el nivel del jugador se añade a
+    // ServerPlayer#permissions como un átomo por nivel (PermsLevels#permission). Lo llama ServerPlayerPermsMixin;
+    // la consulta a la base de datos solo se hace cuando alguien pregunta por uno de esos átomos.
+    public static PermissionSet withPlayerLevels(ServerPlayer player, PermissionSet permissions) {
+        PermsExtension perms = instance;
+        if (perms == null || perms.conn == null || !perms.extensionSettings().isEnabled()) {
+            return permissions;
+        }
+        return permissions.union(permission -> {
+            PermsLevels required = PermsLevels.byPermission(permission);
+            return required != null && perms.getDBPlayerPerms(player.getStringUUID()).getId() >= required.getId();
+        });
     }
 
     @Override
@@ -127,11 +144,6 @@ public class PermsExtension extends GenericExtension implements Extensions {
         }
     }
 
-    // Sin jugador (consola o el source de compilación que usa 26.x para marcar comandos restringidos) no hay nivel.
-    public boolean hasLevel(CommandSourceStack source, PermsLevels level) {
-        ServerPlayer player = source.getPlayer();
-        return player != null && getDBPlayerPerms(player.getStringUUID()).getId() >= level.getId();
-    }
 
     public PermsLevels getDBPlayerPerms(String playerUUID) {
         try {

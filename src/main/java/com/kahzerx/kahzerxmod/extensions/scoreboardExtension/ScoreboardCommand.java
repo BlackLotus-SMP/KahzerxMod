@@ -1,12 +1,12 @@
 package com.kahzerx.kahzerxmod.extensions.scoreboardExtension;
 
+import com.kahzerx.kahzerxmod.utils.PermUtils;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
-import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.commands.suggestions.SuggestSummonableEntities;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.stats.Stats;
 
@@ -14,42 +14,42 @@ import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 public class ScoreboardCommand {
-    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandRegistryAccess, ScoreboardExtension scoreboard) {
-        LiteralArgumentBuilder<CommandSourceStack> command = literal("sb").requires(server -> scoreboard.extensionSettings().isEnabled());
-        getSubCommands(command, commandRegistryAccess, scoreboard, false);
+    public void register(CommandDispatcher<CommandSourceStack> dispatcher, ScoreboardExtension scoreboard) {
+        LiteralArgumentBuilder<CommandSourceStack> command = literal("sb").requires(PermUtils.whenEnabled(() -> scoreboard.extensionSettings().isEnabled()));
+        getSubCommands(command, scoreboard, false);
         LiteralArgumentBuilder<CommandSourceStack> persistentSB = literal("persistent");
-        getSubCommands(persistentSB, commandRegistryAccess, scoreboard, true);
+        getSubCommands(persistentSB, scoreboard, true);
         command.then(persistentSB);
         dispatcher.register(command);
     }
 
-    public void getSubCommands(LiteralArgumentBuilder<CommandSourceStack> command, CommandBuildContext commandRegistryAccess, ScoreboardExtension scoreboard, boolean persistent) {
+    public void getSubCommands(LiteralArgumentBuilder<CommandSourceStack> command, ScoreboardExtension scoreboard, boolean persistent) {
         command.
                 then(literal("broken").
-                        then(argument("item", ItemArgument.item(commandRegistryAccess)).
+                        then(argument("item", ItemArgument.item()).
                                 executes(context -> scoreboard.startThreadedShowSideBar(context.getSource(), ItemArgument.getItem(context, "item"), "broken", persistent)))).
                 then(literal("crafted").
-                        then(argument("item", ItemArgument.item(commandRegistryAccess)).
+                        then(argument("item", ItemArgument.item()).
                                 executes(context -> scoreboard.startThreadedShowSideBar(context.getSource(), ItemArgument.getItem(context, "item"), "crafted", persistent)))).
                 then(literal("mined").
-                        then(argument("item", ItemArgument.item(commandRegistryAccess)).
+                        then(argument("item", ItemArgument.item()).
                                 executes(context -> scoreboard.startThreadedShowSideBar(context.getSource(), ItemArgument.getItem(context, "item"), "mined", persistent)))).
                 then(literal("used").
-                        then(argument("item", ItemArgument.item(commandRegistryAccess)).
+                        then(argument("item", ItemArgument.item()).
                                 executes(context -> scoreboard.startThreadedShowSideBar(context.getSource(), ItemArgument.getItem(context, "item"), "used", persistent)))).
                 then(literal("picked_up").
-                        then(argument("item", ItemArgument.item(commandRegistryAccess)).
+                        then(argument("item", ItemArgument.item()).
                                 executes(context -> scoreboard.startThreadedShowSideBar(context.getSource(), ItemArgument.getItem(context, "item"), "picked_up", persistent)))).
                 then(literal("dropped").
-                        then(argument("item", ItemArgument.item(commandRegistryAccess)).
+                        then(argument("item", ItemArgument.item()).
                                 executes(context -> scoreboard.startThreadedShowSideBar(context.getSource(), ItemArgument.getItem(context, "item"), "dropped", persistent)))).
                 then(literal("killed").
-                        then(argument("entity", ResourceArgument.resource(commandRegistryAccess, Registries.ENTITY_TYPE)).
-                                suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES)).
+                        then(argument("entity", ResourceArgument.resource(Registries.ENTITY_TYPE)).
+                                suggests(SuggestSummonableEntities.suggestSummonableEntities()).
                                 executes(context -> scoreboard.startThreadedKilledScoreboard(context.getSource(), ResourceArgument.getSummonableEntityType(context, "entity"), "killed", persistent)))).
                 then(literal("killed_by").
-                        then(argument("entity", ResourceArgument.resource(commandRegistryAccess, Registries.ENTITY_TYPE)).
-                                suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES)).
+                        then(argument("entity", ResourceArgument.resource(Registries.ENTITY_TYPE)).
+                                suggests(SuggestSummonableEntities.suggestSummonableEntities()).
                                 executes(context -> scoreboard.startThreadedKilledScoreboard(context.getSource(), ResourceArgument.getSummonableEntityType(context, "entity"), "killed_by", persistent)))).
                 then(literal("deaths").
                         executes(context -> scoreboard.startThreadedCommandScoreboard("K.deaths", "deaths", "scoreboard objectives add K.deaths deathCount", context.getSource(), Stats.DEATHS, persistent))).

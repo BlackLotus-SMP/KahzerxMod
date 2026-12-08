@@ -1,5 +1,6 @@
 package com.kahzerx.kahzerxmod;
 
+import com.kahzerx.kahzerxmod.utils.CommandTreeHolder;
 import com.kahzerx.kahzerxmod.utils.PermUtils;
 import com.kahzerx.kahzerxmod.database.ServerDatabase;
 import com.kahzerx.kahzerxmod.utils.FileUtils;
@@ -7,7 +8,6 @@ import com.kahzerx.kahzerxmod.utils.MarkEnum;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
@@ -26,8 +26,6 @@ public class KahzerxServer {
     // TODO cleanup based on interfaces, static func removal
     public static MinecraftServer minecraftServer;
     public static ServerDatabase db = new ServerDatabase();
-    public static CommandDispatcher<CommandSourceStack> dispatcher;
-    public static CommandBuildContext commandRegistryAccess;
     private static final String SETTINGS_BASE_COMMAND = "KSettings";
     private static final int DEFAULT_SETTINGS_COMMAND_LEVEL = 2;
     private static final ExtensionManager extensionManager = new ExtensionManager(SETTINGS_BASE_COMMAND, DEFAULT_SETTINGS_COMMAND_LEVEL);
@@ -40,13 +38,16 @@ public class KahzerxServer {
 
         extensionManager.saveSettings();
 
+        ((CommandTreeHolder) minecraftServer.getCommands()).kahzerx$registerCommands(KahzerxServer::registerCommands);
+    }
+
+    private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         extensionManager.getExtensions().forEach((k, e) -> e.onRegisterCommands(dispatcher));
-        extensionManager.getExtensions().forEach((k, e) -> e.onRegisterCommands(dispatcher, commandRegistryAccess));
 
         // TODO command of reload, from file, check diffs and apply
         // TODO refactor so you know which extension depends on which extension for dep tree on disable
         LiteralArgumentBuilder<CommandSourceStack> settingsCommand = literal(SETTINGS_BASE_COMMAND).
-                requires(serverCommandSource -> PermUtils.hasPermission(serverCommandSource, extensionManager.getDefaultSettingCommandLevel()));
+                requires(PermUtils.opLevel(extensionManager.getDefaultSettingCommandLevel()));
         for (Extensions ex : extensionManager.getExtensions().values()) {
             LiteralArgumentBuilder<CommandSourceStack> extensionSubCommand = literal(ex.extensionSettings().getName());
             extensionSubCommand.
@@ -148,11 +149,6 @@ public class KahzerxServer {
 
     public static void onServerStarted(MinecraftServer minecraftServer) {
         extensionManager.getExtensions().forEach((k, e) -> e.onServerStarted(minecraftServer));
-    }
-
-    public static void onRegisterCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandRegistryAccess) {
-        KahzerxServer.dispatcher = dispatcher;
-        KahzerxServer.commandRegistryAccess = commandRegistryAccess;
     }
 
     public static void onStopServer() {

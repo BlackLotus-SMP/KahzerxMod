@@ -1,26 +1,16 @@
 package com.kahzerx.kahzerxmod.utils;
 
-import com.google.common.collect.Sets;
 import com.kahzerx.kahzerxmod.KahzerxServer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
-import java.util.Collection;
-import java.util.Set;
 
 public class PlayerUtils {
     public static String getPlayerWithColor(final ServerPlayer player) {
         return ChatFormatting.YELLOW + player.getName().getString();
-    }
-
-    public static Collection<String> getPlayers(CommandSourceStack source) {
-        Set<String> players = Sets.newLinkedHashSet();
-        players.addAll(source.getOnlinePlayerNames());
-        return players;
     }
 
     public static void reloadCommands() {

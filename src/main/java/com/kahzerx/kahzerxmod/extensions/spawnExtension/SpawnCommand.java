@@ -16,7 +16,7 @@ import static net.minecraft.commands.Commands.literal;
 public class SpawnCommand {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher, SpawnExtension spawnExtension) {
         dispatcher.register(literal("spawn").
-                requires(server -> spawnExtension.extensionSettings().isEnabled()).
+                requires(PermUtils.whenEnabled(() -> spawnExtension.extensionSettings().isEnabled())).
                 executes(context -> {
                     SpawnPos pos = spawnExtension.getSpawnPos();
                     if (pos.isValidPos()) {
@@ -28,7 +28,7 @@ public class SpawnCommand {
                     return 1;
                 }));
         dispatcher.register(literal("setSpawn").
-                requires(server -> spawnExtension.extensionSettings().isEnabled() && PermUtils.hasPermission(server, 2)).
+                requires(PermUtils.requires(permissions -> spawnExtension.extensionSettings().isEnabled() && PermUtils.hasPermission(permissions, 2))).
                 executes(context -> {
                     ServerPlayer player = context.getSource().getPlayer();
                     BlockPos pos = new BlockPos(player.getBlockX(), player.getBlockY(), player.getBlockZ());

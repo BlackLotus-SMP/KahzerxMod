@@ -4,7 +4,6 @@ import com.kahzerx.kahzerxmod.extensions.ExtensionSettings;
 import com.kahzerx.kahzerxmod.utils.PlayerUtils;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -16,7 +15,6 @@ public interface Extensions extends Comparable<Extensions> {
     default void onServerRun(MinecraftServer minecraftServer) {}
     default void onServerStarted(MinecraftServer minecraftServer) {}
     default void onRegisterCommands(CommandDispatcher<CommandSourceStack> dispatcher) {}
-    default void onRegisterCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandRegistryAccess) {}
     default void onCreateDatabase(Connection conn) {}
     default void onCreateDatabase(String worldPath) {}
     default void onServerStop() {}

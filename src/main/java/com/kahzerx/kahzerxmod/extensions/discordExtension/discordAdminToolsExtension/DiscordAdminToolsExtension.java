@@ -1,5 +1,7 @@
 package com.kahzerx.kahzerxmod.extensions.discordExtension.discordAdminToolsExtension;
 
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import com.kahzerx.kahzerxmod.ExtensionManager;
 import com.kahzerx.kahzerxmod.Extensions;
 import com.kahzerx.kahzerxmod.extensions.discordExtension.DiscordGenericExtension;
@@ -11,8 +13,8 @@ import com.kahzerx.kahzerxmod.extensions.discordExtension.discordExtension.Disco
 import com.kahzerx.kahzerxmod.extensions.discordExtension.discordWhitelistExtension.DiscordWhitelistExtension;
 import com.kahzerx.kahzerxmod.extensions.discordExtension.utils.DiscordUtils;
 import com.kahzerx.kahzerxmod.utils.MarkEnum;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.LongArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.LongArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.minecraft.ChatFormatting;
@@ -24,7 +26,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import java.util.HashMap;
 
-import static net.minecraft.commands.SharedSuggestionProvider.suggest;
+import static net.minecraft.commands.suggestions.SuggestionContext.suggest;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -96,9 +98,9 @@ public class DiscordAdminToolsExtension extends DiscordGenericExtension implemen
     public void settingsCommand(LiteralArgumentBuilder<CommandSourceStack> builder) {
         builder.
                 then(literal("shouldFeedback").
-                        then(argument("feedback", BoolArgumentType.bool()).
+                        then(argument("feedback", BooleanArgument.bool()).
                                 executes(context -> {
-                                    this.extensionSettings().setShouldFeedback(BoolArgumentType.getBool(context, "feedback"));
+                                    this.extensionSettings().setShouldFeedback(BooleanArgument.getBool(context, "feedback"));
                                     context.getSource().sendSuccess(() -> this.getBooleanSettingMessage(true, this.extensionSettings().isShouldFeedback(), this.em.getSettingsBaseCommand(), this.extensionSettings().getName(), "shouldFeedback"), false);
                                     this.em.saveSettings();
                                     return 1;
@@ -111,10 +113,10 @@ public class DiscordAdminToolsExtension extends DiscordGenericExtension implemen
                         })).
                 then(literal("adminChats").
                         then(literal("add").
-                                then(argument("chatID", LongArgumentType.longArg()).
-                                        suggests((c, b) -> suggest(new String[]{"1234"}, b)).
+                                then(argument("chatID", LongArgument.longArg()).
+                                        suggests(SuggestLiteralString.suggestLiteral("1234")).
                                         executes(context -> {
-                                            long chat = LongArgumentType.getLong(context, "chatID");
+                                            long chat = LongArgument.getLong(context, "chatID");
                                             if (this.extensionSettings().getAdminChats().contains(chat)) {
                                                 context.getSource().sendSuccess(() -> MarkEnum.CROSS.appendText(this.formatLongID("The chat ID ", chat, " was already on the list", true, false, this.em.getSettingsBaseCommand(), this.extensionSettings().getName(), "adminChats")), false);
                                             } else {
@@ -125,10 +127,10 @@ public class DiscordAdminToolsExtension extends DiscordGenericExtension implemen
                                             return 1;
                                         }))).
                         then(literal("remove").
-                                then(argument("chatID", LongArgumentType.longArg()).
-                                        suggests((c, b) -> suggest(this.extensionSettings().getAdminChats().stream().map(Object::toString), b)).
+                                then(argument("chatID", LongArgument.longArg()).
+                                        suggests(SuggestionProviders.serverOnly((server, c, b) -> suggest(this.extensionSettings().getAdminChats().stream().map(Object::toString), b))).
                                         executes(context -> {
-                                            long chat = LongArgumentType.getLong(context, "chatID");
+                                            long chat = LongArgument.getLong(context, "chatID");
                                             if (this.extensionSettings().getAdminChats().contains(chat)) {
                                                 this.extensionSettings().removeAdminChatID(chat);
                                                 context.getSource().sendSuccess(() -> MarkEnum.TICK.appendText(this.formatLongID("The chat with ID ", chat, " has been", false, true, this.em.getSettingsBaseCommand(), this.extensionSettings().getName(), "adminChats")), false);

@@ -12,7 +12,7 @@ import static net.minecraft.commands.Commands.literal;
 public class DiscordSendCommand {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher, DiscordExtension discordExtension) {
         dispatcher.register(literal("discordSend").
-                requires(serverCommandSource -> PermUtils.hasPermission(serverCommandSource, 2) && discordExtension.extensionSettings().isEnabled()).
+                requires(PermUtils.requires(permissions -> PermUtils.hasPermission(permissions, 2) && discordExtension.extensionSettings().isEnabled())).
                 then(argument("message", MessageArgument.message()).
                         executes(context -> {
                             context.getSource().getServer().getPlayerList().broadcastSystemMessage(

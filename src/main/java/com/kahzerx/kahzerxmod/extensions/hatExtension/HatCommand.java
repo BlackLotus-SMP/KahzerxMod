@@ -1,5 +1,6 @@
 package com.kahzerx.kahzerxmod.extensions.hatExtension;
 
+import com.kahzerx.kahzerxmod.utils.PermUtils;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import com.kahzerx.kahzerxmod.utils.MarkEnum;
 import com.mojang.brigadier.CommandDispatcher;
@@ -15,7 +16,7 @@ import static net.minecraft.commands.Commands.literal;
 public class HatCommand {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher, HatExtension hat) {
         dispatcher.register(literal("hat").
-                requires(server -> hat.extensionSettings().isEnabled()).
+                requires(PermUtils.whenEnabled(() -> hat.extensionSettings().isEnabled())).
                 executes(context -> {
                     ServerPlayer player = context.getSource().getPlayer();
                     if (player.getMainHandItem().isEmpty()) {

@@ -1,13 +1,15 @@
 package com.kahzerx.kahzerxmod.extensions.discordExtension.discordWhitelistSyncExtension;
 
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import com.kahzerx.kahzerxmod.ExtensionManager;
 import com.kahzerx.kahzerxmod.Extensions;
 import com.kahzerx.kahzerxmod.extensions.discordExtension.DiscordGenericExtension;
 import com.kahzerx.kahzerxmod.extensions.discordExtension.discordExtension.DiscordExtension;
 import com.kahzerx.kahzerxmod.extensions.discordExtension.discordWhitelistExtension.DiscordWhitelistExtension;
 import com.kahzerx.kahzerxmod.utils.MarkEnum;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.LongArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.LongArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.minecraft.ChatFormatting;
@@ -20,7 +22,7 @@ import net.minecraft.server.MinecraftServer;
 import java.util.HashMap;
 import java.util.Timer;
 
-import static net.minecraft.commands.SharedSuggestionProvider.suggest;
+import static net.minecraft.commands.suggestions.SuggestionContext.suggest;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -80,10 +82,10 @@ public class DiscordWhitelistSyncExtension extends DiscordGenericExtension imple
     public void settingsCommand(LiteralArgumentBuilder<CommandSourceStack> builder) {
         builder.  // TODO Interact with the description and add functionality maybe other than just if its enabled and the description
                 then(literal("notifyChatID").
-                        then(argument("chatID", LongArgumentType.longArg()).
-                                suggests((c, b) -> suggest(new String[]{"0"}, b)).
+                        then(argument("chatID", LongArgument.longArg()).
+                                suggests(SuggestLiteralString.suggestLiteral("0")).
                                 executes(context -> {
-                                    this.extensionSettings().setNotifyChannelID(LongArgumentType.getLong(context, "chatID"));
+                                    this.extensionSettings().setNotifyChannelID(LongArgument.getLong(context, "chatID"));
                                     context.getSource().sendSuccess(() -> this.getLongSettingMessage(true, "notifyChatID", this.extensionSettings().getNotifyChannelID(), this.em.getSettingsBaseCommand(), this.extensionSettings().getName()), false);
                                     this.em.saveSettings();
                                     return 1;
@@ -95,10 +97,10 @@ public class DiscordWhitelistSyncExtension extends DiscordGenericExtension imple
                             return 1;
                         })).
                 then(literal("groupID").
-                        then(argument("groupID", LongArgumentType.longArg()).
-                                suggests((c, b) -> suggest(new String[]{"0"}, b)).
+                        then(argument("groupID", LongArgument.longArg()).
+                                suggests(SuggestLiteralString.suggestLiteral("0")).
                                 executes(context -> {
-                                    extensionSettings().setGroupID(LongArgumentType.getLong(context, "groupID"));
+                                    extensionSettings().setGroupID(LongArgument.getLong(context, "groupID"));
                                     context.getSource().sendSuccess(() -> this.getLongSettingMessage(true, "groupID", this.extensionSettings().getGroupID(), this.em.getSettingsBaseCommand(), this.extensionSettings().getName()), false);
                                     this.em.saveSettings();
                                     return 1;
@@ -110,9 +112,9 @@ public class DiscordWhitelistSyncExtension extends DiscordGenericExtension imple
                             return 1;
                         })).
                 then(literal("aggressive").
-                        then(argument("aggressive", BoolArgumentType.bool()).
+                        then(argument("aggressive", BooleanArgument.bool()).
                                 executes(context -> {
-                                    extensionSettings().setAggressive(BoolArgumentType.getBool(context, "aggressive"));
+                                    extensionSettings().setAggressive(BooleanArgument.getBool(context, "aggressive"));
                                     context.getSource().sendSuccess(() -> this.getBooleanSettingMessage(true, this.extensionSettings().isAggressive(), this.em.getSettingsBaseCommand(), this.extensionSettings().getName(), "aggressive"), false);
                                     this.em.saveSettings();
                                     return 1;
@@ -125,10 +127,10 @@ public class DiscordWhitelistSyncExtension extends DiscordGenericExtension imple
                         })).
                 then(literal("validRoles").
                         then(literal("add").
-                                then(argument("roleID", LongArgumentType.longArg()).
-                                        suggests((c, b) -> suggest(new String[]{"1234"}, b)).
+                                then(argument("roleID", LongArgument.longArg()).
+                                        suggests(SuggestLiteralString.suggestLiteral("1234")).
                                         executes(context -> {
-                                            long role = LongArgumentType.getLong(context, "roleID");
+                                            long role = LongArgument.getLong(context, "roleID");
                                             if (extensionSettings().getValidRoles().contains(role)) {
                                                 context.getSource().sendSuccess(() -> MarkEnum.CROSS.appendText(this.formatLongID("The role ID ", role, " was already on the list", true, false, this.em.getSettingsBaseCommand(), this.extensionSettings().getName(), "validRoles")), false);
                                             } else {
@@ -139,10 +141,10 @@ public class DiscordWhitelistSyncExtension extends DiscordGenericExtension imple
                                             return 1;
                                         }))).
                         then(literal("remove").
-                                then(argument("roleID", LongArgumentType.longArg()).
-                                        suggests((c, b) -> suggest(this.extensionSettings().getValidRoles().stream().map(Object::toString), b)).
+                                then(argument("roleID", LongArgument.longArg()).
+                                        suggests(SuggestionProviders.serverOnly((server, c, b) -> suggest(this.extensionSettings().getValidRoles().stream().map(Object::toString), b))).
                                         executes(context -> {
-                                            long role = LongArgumentType.getLong(context, "roleID");
+                                            long role = LongArgument.getLong(context, "roleID");
                                             if (extensionSettings().getValidRoles().contains(role)) {
                                                 extensionSettings().removeValidRoleID(role);
                                                 context.getSource().sendSuccess(() -> MarkEnum.TICK.appendText(this.formatLongID("The role with ID ", role, " has been", false, true, this.em.getSettingsBaseCommand(), this.extensionSettings().getName(), "validRoles")), false);

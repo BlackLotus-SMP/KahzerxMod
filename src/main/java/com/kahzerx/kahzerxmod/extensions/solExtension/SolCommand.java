@@ -1,5 +1,6 @@
 package com.kahzerx.kahzerxmod.extensions.solExtension;
 
+import com.kahzerx.kahzerxmod.utils.PermUtils;
 import com.kahzerx.kahzerxmod.utils.MarkEnum;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
@@ -11,7 +12,7 @@ import static net.minecraft.commands.Commands.literal;
 public class SolCommand {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher, SolExtension sol) {
         dispatcher.register(literal("sol").
-                requires(enabled -> sol.extensionSettings().isEnabled()).
+                requires(PermUtils.whenEnabled(() -> sol.extensionSettings().isEnabled())).
                 executes(context -> {
                     ServerPlayer player = context.getSource().getPlayer();
                     player.igniteForSeconds(3);

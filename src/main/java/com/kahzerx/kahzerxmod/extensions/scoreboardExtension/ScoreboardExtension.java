@@ -10,7 +10,6 @@ import com.kahzerx.kahzerxmod.utils.MarkEnum;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.core.Holder;
@@ -49,8 +48,8 @@ public class ScoreboardExtension extends GenericExtension implements Extensions 
     }
 
     @Override
-    public void onRegisterCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandRegistryAccess) {
-        new ScoreboardCommand().register(dispatcher, commandRegistryAccess, this);
+    public void onRegisterCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        new ScoreboardCommand().register(dispatcher, this);
     }
 
     @Override
@@ -130,7 +129,7 @@ public class ScoreboardExtension extends GenericExtension implements Extensions 
     public void startCustomSB(String name, String sbName, String command, CommandSourceStack source, Identifier id, boolean persistent) {
         Scoreboard scoreboard = source.getServer().getScoreboard();
         if (scoreboard.getObjective(name) == null) {
-            source.getServer().getCommands().performCommand(source.getServer().getCommands().getDispatcher().parse(command, source.getServer().createCommandSourceStack()), command);
+            source.getServer().getCommands().performPrefixedCommand(source.getServer().createCommandSourceStack(), command);
             Objective scoreboardObjective = scoreboard.getObjective(name);
             initCustom(source, scoreboardObjective, id);
             scoreboardObjective.setDisplayName(Component.literal(sbName).withStyle(style -> style.withColor(ChatFormatting.GOLD)));

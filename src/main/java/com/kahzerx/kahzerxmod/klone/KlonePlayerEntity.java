@@ -18,6 +18,7 @@ import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ClientDebugInfo;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.damagesource.DamageSource;
@@ -66,7 +67,7 @@ public class KlonePlayerEntity extends ServerPlayer {
                     .map(tag -> TagValueInput.create(reporter, server.registryAccess(), tag));
             input.ifPresent(klonedPlayer::load);
             klonedPlayer.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
-            server.getPlayerList().placeNewPlayer(new KloneNetworkManager(PacketFlow.SERVERBOUND), klonedPlayer, new CommonListenerCookie(profile, 0, klonedPlayer.clientInformation(), false));
+            server.getPlayerList().placeNewPlayer(new KloneNetworkManager(PacketFlow.SERVERBOUND), klonedPlayer, new CommonListenerCookie(profile, 0, klonedPlayer.clientInformation(), false, new ClientDebugInfo()));
             input.ifPresent(tag -> {
                 klonedPlayer.loadAndSpawnEnderPearls(tag);
                 klonedPlayer.loadAndSpawnParentVehicle(tag);

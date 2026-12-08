@@ -30,6 +30,6 @@ jobs:
         with:
           repo_token: "${{ secrets.GITHUB_TOKEN }}"
           prerelease: false
-          automatic_release_tag: 26.3
+          automatic_release_tag: 26.4
           files: |
             build/libs/*.jar

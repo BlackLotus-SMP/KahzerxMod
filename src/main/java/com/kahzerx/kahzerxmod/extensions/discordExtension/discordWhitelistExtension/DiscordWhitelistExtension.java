@@ -1,5 +1,7 @@
 package com.kahzerx.kahzerxmod.extensions.discordExtension.discordWhitelistExtension;
 
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.server.players.NameAndId;
 import com.kahzerx.kahzerxmod.ExtensionManager;
 import com.kahzerx.kahzerxmod.Extensions;
@@ -14,8 +16,8 @@ import com.kahzerx.kahzerxmod.extensions.discordExtension.utils.DiscordChatUtils
 import com.kahzerx.kahzerxmod.extensions.discordExtension.utils.DiscordUtils;
 import com.kahzerx.kahzerxmod.utils.MarkEnum;
 import com.mojang.authlib.GameProfile;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.LongArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.LongArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
@@ -39,7 +41,7 @@ import java.util.HashMap;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-import static net.minecraft.commands.SharedSuggestionProvider.suggest;
+import static net.minecraft.commands.suggestions.SuggestionContext.suggest;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -418,10 +420,10 @@ public class DiscordWhitelistExtension extends DiscordGenericExtension implement
     public void settingsCommand(LiteralArgumentBuilder<CommandSourceStack> builder) {
         builder.  // TODO Interact with the description and add functionality maybe other than just if its enabled and the description
                 then(literal("discordRoleID").
-                        then(argument("discordRole", LongArgumentType.longArg()).
-                                suggests((c, b) -> suggest(new String[]{"0"}, b)).
+                        then(argument("discordRole", LongArgument.longArg()).
+                                suggests(SuggestLiteralString.suggestLiteral("0")).
                                 executes(context -> {
-                                    extensionSettings().setDiscordRoleID(LongArgumentType.getLong(context, "discordRole"));
+                                    extensionSettings().setDiscordRoleID(LongArgument.getLong(context, "discordRole"));
                                     context.getSource().sendSuccess(() -> this.getLongSettingMessage(true, "discordRoleID", this.extensionSettings().getDiscordRole(), this.em.getSettingsBaseCommand(), this.extensionSettings().getName()), false);
                                     this.em.saveSettings();
                                     return 1;
@@ -433,10 +435,10 @@ public class DiscordWhitelistExtension extends DiscordGenericExtension implement
                             return 1;
                         })).
                 then(literal("nPlayers").
-                        then(argument("nPlayers", IntegerArgumentType.integer()).
-                                suggests((c, b) -> suggest(new String[]{"0"}, b)).
+                        then(argument("nPlayers", IntegerArgument.integer()).
+                                suggests(SuggestLiteralString.suggestLiteral("0")).
                                 executes(context -> {
-                                    extensionSettings().setNPlayers(IntegerArgumentType.getInteger(context, "nPlayers"));
+                                    extensionSettings().setNPlayers(IntegerArgument.getInteger(context, "nPlayers"));
                                     context.getSource().sendSuccess(() -> this.getLongSettingMessage(true, "nPlayers", this.extensionSettings().getNPlayers(), this.em.getSettingsBaseCommand(), this.extensionSettings().getName()), false);
                                     this.em.saveSettings();
                                     return 1;
@@ -449,10 +451,10 @@ public class DiscordWhitelistExtension extends DiscordGenericExtension implement
                         })).
                 then(literal("whitelistChats").
                         then(literal("add").
-                                then(argument("chatID", LongArgumentType.longArg()).
-                                        suggests((c, b) -> suggest(new String[]{"1234"}, b)).
+                                then(argument("chatID", LongArgument.longArg()).
+                                        suggests(SuggestLiteralString.suggestLiteral("1234")).
                                         executes(context -> {
-                                            long chat = LongArgumentType.getLong(context, "chatID");
+                                            long chat = LongArgument.getLong(context, "chatID");
                                             if (this.extensionSettings().getWhitelistChats().contains(chat)) {
                                                 context.getSource().sendSuccess(() -> MarkEnum.CROSS.appendText(this.formatLongID("The chat ID ", chat, " was already on the list", true, false, this.em.getSettingsBaseCommand(), this.extensionSettings().getName(), "whitelistChats")), false);
                                             } else {
@@ -463,10 +465,10 @@ public class DiscordWhitelistExtension extends DiscordGenericExtension implement
                                             return 1;
                                         }))).
                         then(literal("remove").
-                                then(argument("chatID", LongArgumentType.longArg()).
-                                        suggests((c, b) -> suggest(this.extensionSettings().getWhitelistChats().stream().map(Object::toString), b)).
+                                then(argument("chatID", LongArgument.longArg()).
+                                        suggests(SuggestionProviders.serverOnly((server, c, b) -> suggest(this.extensionSettings().getWhitelistChats().stream().map(Object::toString), b))).
                                         executes(context -> {
-                                            long chat = LongArgumentType.getLong(context, "chatID");
+                                            long chat = LongArgument.getLong(context, "chatID");
                                             if (this.extensionSettings().getWhitelistChats().contains(chat)) {
                                                 this.extensionSettings().removeWhitelistChatID(chat);
                                                 context.getSource().sendSuccess(() -> MarkEnum.TICK.appendText(this.formatLongID("The chat with ID ", chat, " has been", false, true, this.em.getSettingsBaseCommand(), this.extensionSettings().getName(), "whitelistChats")), false);

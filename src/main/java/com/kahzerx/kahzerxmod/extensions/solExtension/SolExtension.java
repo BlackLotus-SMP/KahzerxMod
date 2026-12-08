@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -21,12 +22,15 @@ import net.minecraft.world.item.Items;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.function.IntFunction;
 
 public class SolExtension extends GenericExtension implements Extensions {
     private final String SOL_UUID = "91f6c774-013c-4fd2-865d-745fbf1e5524";
     private int solJoined = 0;
     private final String[] B64 = new String[]{"dXd1", "dGUgYW1v", "b2xhIHF0IHV3dQ==", "YmVzdCB3YWlmdQ==", "wqo=", "dGUgcXVpZXJv", "cXQ=", "bWF2YWxlZWVlcmlv", "PDM=", "bWFtYWd1ZWVldmEh", "YW1vciBkZSBtaSB2aWRhIDwz", "cHJpbmNlc2l0YQ==", "bWkgcGVuZGVqYSA8Mw==", "dXd1d3U=", "aG90IGFm", "ZXN0YXMgZGVtYXNpYWRvIGJ1ZW5h"};
 
+    // 26.4 quitó FireworkExplosion.Shape#byId; es el mismo mapa que usaba vanilla (fuera de rango -> SMALL_BALL).
+    private static final IntFunction<FireworkExplosion.Shape> SHAPE_BY_ID = ByIdMap.continuous(FireworkExplosion.Shape::getId, FireworkExplosion.Shape.values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     private static final List<ItemStack> fws = new ArrayList<>();
     private static final ItemStack SAKURA_TREE;
     private static final ItemStack ADMIN;
@@ -329,7 +333,7 @@ public class SolExtension extends GenericExtension implements Extensions {
         List<FireworkExplosion> explosions = new ArrayList<>();
         for (FireworkHelper config : fireworksConfigs) {
             explosions.add(new FireworkExplosion(
-                    FireworkExplosion.Shape.byId(config.getType()),
+                    SHAPE_BY_ID.apply(config.getType()),
                     IntList.of(config.getColors()),
                     IntList.of(config.getFadeColors()),
                     config.getTrail() != 0,

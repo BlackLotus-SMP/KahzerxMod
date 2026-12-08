@@ -19,7 +19,7 @@ import static net.minecraft.commands.Commands.literal;
 public class FBICommand {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher, FBIExtension fbi) {
         dispatcher.register(literal("fbi").
-                requires(player -> fbi.extensionSettings().isEnabled() && PermUtils.hasPermission(player, 2)).
+                requires(PermUtils.requires(permissions -> fbi.extensionSettings().isEnabled() && PermUtils.hasPermission(permissions, 2))).
                 executes(context -> {
                     ServerPlayer player = context.getSource().getPlayer();
                     if (player == null) {

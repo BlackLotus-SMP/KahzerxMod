@@ -1,5 +1,6 @@
 package com.kahzerx.kahzerxmod.extensions.slabExtension;
 
+import com.kahzerx.kahzerxmod.utils.PermUtils;
 import net.minecraft.core.registries.Registries;
 import com.kahzerx.kahzerxmod.extensions.slabExtension.utils.SlabUtils;
 import com.kahzerx.kahzerxmod.utils.MarkEnum;
@@ -13,7 +14,7 @@ import static net.minecraft.commands.Commands.literal;
 public class SlabCommand {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher, SlabExtension slab) {
         dispatcher.register(literal("slab").
-                requires(server -> slab.extensionSettings().isEnabled()).
+                requires(PermUtils.whenEnabled(() -> slab.extensionSettings().isEnabled())).
                 executes(context -> {
                     ServerPlayer player = context.getSource().getPlayer();
                     if (!SlabUtils.isSlab(player.getMainHandItem().getItem())) {
@@ -24,7 +25,7 @@ public class SlabCommand {
                         context.getSource().sendSuccess(MarkEnum.CROSS.appendMessage("Slab is already enchanted"), false);
                         return 1;
                     }
-                    player.getMainHandItem().enchant(context.getSource().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.POWER), 1);
+                    player.getMainHandItem().enchant(context.getSource().holderLookups().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.POWER), 1);
                     context.getSource().sendSuccess(MarkEnum.TICK.appendMessage("Slab ready!"), false);
                     return 1;
                 }));

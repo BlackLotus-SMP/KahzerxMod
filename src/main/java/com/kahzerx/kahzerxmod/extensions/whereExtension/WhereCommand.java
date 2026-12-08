@@ -1,31 +1,28 @@
 package com.kahzerx.kahzerxmod.extensions.whereExtension;
 
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import com.kahzerx.kahzerxmod.utils.PermUtils;
 import com.kahzerx.kahzerxmod.extensions.permsExtension.PermsLevels;
 import com.kahzerx.kahzerxmod.utils.DimUtils;
 import com.kahzerx.kahzerxmod.utils.PlayerUtils;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-import static net.minecraft.commands.SharedSuggestionProvider.suggest;
+import static net.minecraft.commands.suggestions.SuggestionContext.suggest;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 public class WhereCommand {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher, WhereExtension where) {
         dispatcher.register(literal("where").
-                requires(server -> {
-                    if (where.extensionSettings().isEnabled() && where.getPermsExtension().extensionSettings().isEnabled()) {
-                        return where.getPermsExtension().hasLevel(server, PermsLevels.MEMBER);
-                    }
-                    return false;
-                }).
-                then(argument("player", StringArgumentType.word()).
-                        suggests((c, b) -> suggest(PlayerUtils.getPlayers(c.getSource()), b)).
+                requires(PermUtils.requires(permissions -> where.extensionSettings().isEnabled() && where.getPermsExtension().extensionSettings().isEnabled() && permissions.hasPermission(PermsLevels.MEMBER.permission()))).
+                then(argument("player", StringArgument.word()).
+                        suggests(SuggestionProviders.serverOnly((server, c, b) -> suggest(server.getPlayerNames(), b))).
                         executes(context -> {
-                            ServerPlayer playerEntity = context.getSource().getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(context, "player"));
+                            ServerPlayer playerEntity = context.getSource().getServer().getPlayerList().getPlayerByName(StringArgument.getString(context, "player"));
                             if (playerEntity != null) {
                                 context.getSource().sendSuccess(() -> Component.literal(String.format(
                                         "%s %s %s",
